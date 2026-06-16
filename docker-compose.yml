@@ -1,0 +1,25 @@
+services:
+  yt-dlp-web:
+    build:
+      context: .
+    container_name: yt-dlp-web
+    ports:
+      - "${APP_PORT:-8000}:8000"
+    environment:
+      APP_DATA_DIR: /workspace/data
+      APP_CACHE_DIR: /workspace/data/cache
+      APP_TMP_DIR: /workspace/data/tmp
+      APP_SELECTION_TTL_SECONDS: "${APP_SELECTION_TTL_SECONDS:-1800}"
+      APP_DOWNLOAD_TOKEN_TTL_SECONDS: "${APP_DOWNLOAD_TOKEN_TTL_SECONDS:-300}"
+      APP_STREAM_CHUNK_SIZE: "${APP_STREAM_CHUNK_SIZE:-1048576}"
+      APP_PREPARED_FILE_TTL_SECONDS: "${APP_PREPARED_FILE_TTL_SECONDS:-1800}"
+      APP_HISTORY_LIMIT: "${APP_HISTORY_LIMIT:-200}"
+    volumes:
+      - ./data:/workspace/data
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/healthz')"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
